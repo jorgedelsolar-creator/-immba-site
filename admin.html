@@ -41,7 +41,7 @@ details.dd2{margin:8px 0}details.dd2 summary{cursor:pointer;color:var(--g);font-
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:12px}@media(max-width:560px){.charts{grid-template-columns:1fr}}.chart{border:1px solid var(--bd);border-radius:12px;padding:12px}.chart h3{margin:0 0 2px;font-size:1rem;color:var(--g)}.chart p{margin:0 0 6px;color:var(--mut);font-size:12px}.chart svg{width:100%;height:auto;display:block}
 .pie{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.pie svg{flex:0 0 200px;width:200px}.legend{list-style:none;margin:0;padding:0;font-size:13px}.legend li{display:flex;align-items:center;gap:6px;margin:3px 0}.sw{width:12px;height:12px;border-radius:3px;flex:none}
 .vtip{position:fixed;z-index:99;display:none;background:#1b2a33;color:#fff;font-size:12px;padding:5px 9px;border-radius:6px;pointer-events:none;white-space:nowrap}
-.alert{border-left:4px solid #b26a00}.alert.ok{border-left-color:#2d6a50}.alert a{color:var(--g);font-weight:600;font-size:14px;white-space:nowrap}.dr input{width:auto}.dr label{margin:0}p.err{color:#8c1d18}
+.alert{border-left:4px solid #b26a00}.alert.ok{border-left-color:#2d6a50}.alert a{color:var(--g);font-weight:600;font-size:14px;white-space:nowrap}.dfilt{position:sticky;top:0;z-index:5;background:#eef6fb;border:2px solid var(--g2);border-radius:12px;padding:12px 14px;margin:6px 0 4px}.dfilt>b{display:block;color:var(--g);margin-bottom:6px}.dr input{width:auto}.dr label{margin:0}p.err{color:#8c1d18}
 </style>
 </head>
 <body>
@@ -88,8 +88,8 @@ details.dd2{margin:8px 0}details.dd2 summary{cursor:pointer;color:var(--g);font-
   <section class="card tab" data-t="dash">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Management dashboard</h2><span id="dUpd" style="color:var(--mut);font-size:13px"></span></div>
     <p style="color:var(--mut);font-size:13px;margin:6px 0 10px">Read-only summary of the marketplace database (Supabase). Only admin and super admin accounts can read these tables; the database enforces it with row-level security. Data reloads every 60 seconds while this tab is open.</p>
-    <div class="row dr"><label>From <input type="date" id="dFrom"></label><label>To <input type="date" id="dTo"></label>
-      <button class="o s" data-p="7">Last 7 days</button><button class="o s" data-p="30">Last 30 days</button><button class="o s" data-p="month">This month</button><button class="o s" data-p="all">All time</button><button class="s" id="dRef">Refresh</button></div>
+    <div class="dfilt"><b>📅 Filter by date</b><div class="row dr"><label>From <input type="date" id="dFrom"></label><label>To <input type="date" id="dTo"></label>
+      <button class="o s" data-p="7">Last 7 days</button><button class="o s" data-p="30">Last 30 days</button><button class="o s" data-p="month">This month</button><button class="o s" data-p="all">All time</button><button class="s" id="dRef">Refresh</button></div><div id="dPer" style="font-size:13px;color:var(--mut);margin-top:6px"></div></div>
     <div id="dKpi" class="kpis"></div>
     <div class="charts">
       <div class="chart"><h3>Transaction value by category</h3><p>Bar · completed orders in range · item value (NT$), shipping excluded</p><div id="dBar"></div></div>
@@ -409,8 +409,8 @@ async function loadDash(){var b=$("dRef");b.disabled=true;$("dUpd").textContent=
  if(!$("dFrom").value)preset(30);else drawDash()}
 function kpi(label,val,sub,rng){var c=el("div","kpi");c.appendChild(el("small","",label+(rng?"":" · now")));c.appendChild(el("b","",val));if(sub)c.appendChild(el("small","",sub));return c}
 function drawDash(){var r=dRange(),K=$("dKpi");K.textContent="";["dBar","dPie","dLine","dAlerts"].forEach(function(i){$(i).textContent=""});
- if(!r){K.appendChild(el("p","err","Choose a start date that is on or before the end date."));return}
- var ord=D.orders.filter(function(o){return inR(o.created_at,r)}),done=ord.filter(function(o){return o.status==="completed"}),val=done.reduce(function(a,o){return a+Number(o.total)},0);
+ if(!r){$("dPer").textContent="";K.appendChild(el("p","err","Choose a start date that is on or before the end date."));return}
+ $("dPer").textContent="Showing data from "+r.a.toLocaleDateString()+" to "+r.b.toLocaleDateString()+" ("+(Math.round((r.b-r.a)/86400000))+" days). KPIs marked \u201cnow\u201d and the alerts show the current state.";var ord=D.orders.filter(function(o){return inR(o.created_at,r)}),done=ord.filter(function(o){return o.status==="completed"}),val=done.reduce(function(a,o){return a+Number(o.total)},0);
  var newU=D.profiles.filter(function(p){return inR(p.created_at,r)}).length,pSel=D.profiles.filter(function(p){return p.seller_status==="pending"}).length,pAdm=D.profiles.filter(function(p){return p.role==="pending"}).length;
  K.appendChild(kpi("Completed orders",done.length,"of "+ord.length+" orders placed in range",1));
  K.appendChild(kpi("Transaction value",ntd(val),"completed orders, incl. shipping",1));
