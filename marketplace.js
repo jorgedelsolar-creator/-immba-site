@@ -38,7 +38,61 @@ function friendly(e){var m=(e&&e.message)||String(e);if(m.indexOf("products_stoc
 
 /* ---------- styles ---------- */
 var css=document.createElement("style");css.textContent="#mk-app{margin-top:6px}.mk-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--b);border:1px solid var(--bd);border-radius:14px;padding:12px 14px}.mk-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mk-chip{background:var(--b2);color:var(--g);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}.mk-chip.warn{background:#fbe3d4;color:#a4471b}.mk-chip.mut{background:#e8edf1;color:var(--mut)}.mk-chip.ok{background:#dcefe3;color:var(--g)}.mk-seg{display:inline-flex;border:1.5px solid var(--g);border-radius:999px;overflow:hidden}.mk-seg button{border:0;background:#fff;color:var(--g);padding:6px 14px;font:inherit;font-weight:600;cursor:pointer}.mk-seg button.on{background:var(--g);color:#fff}.mk-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0;border-bottom:1px solid var(--bd)}.mk-tabs button{border:0;background:none;padding:9px 14px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}.mk-tabs button.on{color:var(--g);border-bottom-color:var(--g)}.mk-btn{background:var(--g);color:#fff;border:1.5px solid var(--g);border-radius:999px;padding:8px 18px;font:inherit;font-weight:600;cursor:pointer}.mk-btn:hover{background:var(--g2)}.mk-btn.o{background:#fff;color:var(--g)}.mk-btn.o:hover{background:var(--b2)}.mk-btn.s{padding:4px 12px;font-size:13px}.mk-btn.d{background:#fff;color:#b3261e;border-color:#b3261e}.mk-btn:disabled{opacity:.5;cursor:default}.mk-msg{margin:10px 0;padding:10px 14px;border-radius:10px}.mk-msg.ok{background:#e3f3ea;color:#14482f}.mk-msg.err{background:#fde8e6;color:#8c1d18}.mk-sub{color:var(--mut);font-size:13px}.mk-err{color:#8c1d18}.mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:12px}.mk-card{background:#fff;border:1px solid var(--bd);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}.mk-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px #1b2a3322}.mk-th{position:relative;flex:none;aspect-ratio:4/3;overflow:hidden;background:var(--b2);border-bottom:1px solid var(--bd);display:grid;place-items:center;font-size:42px;font-weight:700;color:var(--g)}.mk-th img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;padding:10px;box-sizing:border-box}.mk-cb{background:#fff;padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}.mk-cb>b{color:var(--tx);line-height:1.3}.mk-cb>.mk-chip{align-self:flex-start}.mk-cb>.mk-row:last-child{margin-top:auto;padding-top:4px}#mk-dlg .mk-th{aspect-ratio:auto;height:280px;border:1px solid var(--bd);border-radius:12px}.mk-price{font-size:18px;font-weight:700;color:#d9622b}.mk-qty{width:62px;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;font:inherit}.mk-box{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}.mk-order{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0;display:flex;flex-direction:column;gap:6px}.mk-oh{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mk-badge{background:var(--b2);color:var(--g);font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px}.mk-badge.st-completed{background:#dcefe3}.mk-badge.st-waiting_payment{background:#fbe3d4;color:#a4471b}.mk-items{margin:0;padding-left:18px}.mk-note{background:var(--b);border-left:4px solid var(--g);padding:8px 12px;border-radius:8px;font-size:14px}.mk-track{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.mk-step{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}.mk-step span{width:20px;height:20px;border-radius:50%;background:#e8edf1;display:grid;place-items:center;font-weight:700}.mk-step.on{color:var(--g);font-weight:600}.mk-step.on span{background:var(--g);color:#fff}.mk-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}.mk-stat{background:var(--b);border:1px solid var(--bd);border-radius:12px;padding:12px}.mk-stat b{display:block;font-size:20px;color:var(--g)}.mk-tb{width:100%;border-collapse:collapse;font-size:14px;background:#fff}.mk-tb th,.mk-tb td{border:1px solid var(--bd);padding:7px 10px;text-align:left;vertical-align:middle}.mk-tb th{background:var(--b2);white-space:nowrap}.mk-field label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}.mk-field input,.mk-field select,.mk-field textarea,.mk-in{width:100%;padding:9px 11px;border:1px solid var(--bd);border-radius:8px;font:inherit;background:#fff;color:var(--tx)}.mk-field textarea{min-height:70px}#mk-dlg{border:1px solid var(--bd);border-radius:14px;max-width:540px;width:92%;padding:20px}#mk-dlg::backdrop{background:#0006}.mk-pw{position:relative}.mk-pw input{padding-right:46px}.mk-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;font-size:17px;padding:4px 10px}.mk-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.mk-flow>div{background:var(--b);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font-size:14px}.mk-flow b{color:var(--g);display:block}.mk-tl{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--mut)}.mk-bell{position:relative;background:#fff;border:1.5px solid var(--g);border-radius:999px;padding:5px 11px;cursor:pointer;font-size:16px;line-height:1}.mk-bell b{position:absolute;top:-6px;right:-6px;background:#d9622b;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}.mk-nt{border:1px solid var(--bd);border-radius:10px;padding:9px 12px;margin:6px 0;cursor:pointer;background:#fff}.mk-nt.new{border-left:4px solid #d9622b;background:var(--b)}.mk-nt:hover{background:var(--b2)}#mk-toasts{position:fixed;right:16px;bottom:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:340px}.mk-toast{background:#14482f;color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 8px 22px #0004;font-size:14px;cursor:pointer;animation:mkin .25s}.mk-toast.err{background:#8c1d18}.mk-toast b{display:block}@keyframes mkin{from{opacity:0;transform:translateY(10px)}to{opacity:1}}.mk-deny{border-left:4px solid #b3261e}@media(max-width:640px){.mk-tb{font-size:12px}}";
+css.textContent+=".mk-fx{display:block;font-size:13px;color:var(--mut)}.mk-fx:empty{display:none}.mk-fxbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--b);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin-top:10px}.mk-spin{display:inline-block;width:12px;height:12px;border:2px solid var(--bd);border-top-color:var(--g);border-radius:50%;animation:mksp 1s linear infinite;margin-right:6px;vertical-align:-1px}@keyframes mksp{to{transform:rotate(360deg)}}";
 document.head.appendChild(css);
+
+/* ---------- External API 1: live exchange rates (Frankfurter, keyless) ----------
+   Value: international students see each NT$ price in their home currency.
+   Request: GET https://api.frankfurter.dev/v2/rates?base=TWD&quotes=USD,EUR,...
+   Response: [{date:"YYYY-MM-DD",base:"TWD",quote:"USD",rate:0.0302}, ...]
+   Refresh: every 60 minutes (reference rates are published once or a few times a day),
+   cached in localStorage; "Refresh rates" forces a new request. */
+var FX_URL="https://api.frankfurter.dev/v2/rates",FX_Q=["USD","EUR","GBP","JPY","KRW","CNY","HKD","SGD","MYR","THB","VND","IDR","PHP","INR","AUD","CAD","MXN"],FX_MS=3600*1000,FX_STALE_DAYS=4;
+var FX={cur:"",rates:null,dates:null,at:0,state:"idle",err:""};
+try{FX.cur=localStorage.getItem("mk_cur")||"";var fc=JSON.parse(localStorage.getItem("mk_fx")||"null");if(fc&&fc.rates&&fc.at){FX.rates=fc.rates;FX.dates=fc.dates||{};FX.at=fc.at;FX.state="ok"}}catch(e){}
+function fxFmt(n,cur){try{return new Intl.NumberFormat("en-US",{style:"currency",currency:cur,currencyDisplay:"code",maximumFractionDigits:n>=100?0:2}).format(n)}catch(e){return cur+" "+n.toFixed(2)}}
+function fxText(ntd){var r=FX.cur&&FX.rates&&FX.rates[FX.cur];return r?"≈ "+fxFmt(Number(ntd)*r,FX.cur):""}
+function fxNote(ntd){return h("span",{class:"mk-fx","data-ntd":ntd},fxText(ntd))}
+async function loadFx(force){if(FX.state==="loading")return;if(!force&&FX.rates&&Date.now()-FX.at<FX_MS)return;
+ FX.state="loading";paintFx();var ctl=new AbortController(),timer=setTimeout(function(){ctl.abort()},10000);
+ try{var r=await fetch(FX_URL+"?base=TWD&quotes="+FX_Q.join(","),{signal:ctl.signal});            // 1-2. send request, receive response
+  if(!r.ok)throw new Error("HTTP "+r.status);                                                      // 3. check response.ok
+  var j=await r.json(),rates={},dates={};                                                          // 4. parse JSON
+  if(!Array.isArray(j))throw new Error("unexpected response format");
+  j.forEach(function(x){if(x&&x.base==="TWD"&&typeof x.quote==="string"&&Number(x.rate)>0){rates[x.quote]=Number(x.rate);dates[x.quote]=x.date}});
+  if(!Object.keys(rates).length)throw new Error("no rates in response");
+  FX.rates=rates;FX.dates=dates;FX.at=Date.now();FX.state="ok";FX.err="";
+  try{localStorage.setItem("mk_fx",JSON.stringify({rates:rates,dates:dates,at:FX.at}))}catch(e){}
+ }catch(e){FX.state="error";FX.err=e&&e.name==="AbortError"?"the request timed out":(e&&e.message)||String(e)}   // 6. catch errors
+ finally{clearTimeout(timer);paintFx()}}                                                           // 5. render (and always leave the loading state)
+function fxStatus(){var s=h("span",{class:"mk-sub"});
+ if(!FX.cur)return fill(s,"Prices are in NT$. Choose a currency to see live approximate conversions.");
+ if(FX.state==="loading"&&!FX.rates)return fill(s,h("span",{class:"mk-spin","aria-hidden":"true"}),"Fetching live exchange rates…");
+ if(FX.state==="error"&&!FX.rates)return fill(s,h("span",{class:"mk-err"},"Exchange rates are unavailable right now ("+FX.err+"). Prices are shown in NT$ only. "),h("button",{class:"mk-btn o s",onclick:function(){loadFx(true)}},"Retry"));
+ if(!FX.rates||!FX.rates[FX.cur])return fill(s,h("span",{class:"mk-err"},"No rate available for "+FX.cur+"."));
+ var src=FX.dates[FX.cur],age=src?Math.floor((Date.now()-new Date(src+"T00:00:00Z").getTime())/86400000):null,old=Date.now()-FX.at>2*FX_MS;
+ return fill(s,"1 NT$ = "+FX.rates[FX.cur]+" "+FX.cur+" · Source date: "+(src||"n/a")+" · Fetched: "+new Date(FX.at).toLocaleString()+" · Refreshes every 60 min · Source: Frankfurter (central-bank reference rates). For information only; you pay in NT$. ",
+  (age!=null&&age>FX_STALE_DAYS)||old?h("b",{class:"mk-err"},"⚠ These rates may be outdated. "):null,
+  FX.state==="loading"?h("span",null,h("span",{class:"mk-spin","aria-hidden":"true"}),"Updating… "):FX.state==="error"?h("span",{class:"mk-err"},"Last update failed ("+FX.err+"); showing the previous rates. "):null,
+  h("button",{class:"mk-btn o s",onclick:function(){loadFx(true)}},"Refresh rates"))}
+function fxBar(){var sel=h("select",{class:"mk-in","aria-label":"Show prices also in",style:"max-width:220px",onchange:function(e){FX.cur=e.target.value;try{localStorage.setItem("mk_cur",FX.cur)}catch(x){}if(FX.cur)loadFx(false);paintFx()}},
+  h("option",{value:""},"NT$ only"),FX_Q.map(function(c){return h("option",{value:c,selected:FX.cur===c},"Also show "+c)}));
+ return h("div",{class:"mk-fxbar"},h("b",null,"💱 Currency"),sel,h("div",{class:"mk-fxst",style:"flex:1;min-width:220px"},fxStatus()))}
+function paintFx(){document.querySelectorAll(".mk-fx").forEach(function(e){e.textContent=fxText(e.getAttribute("data-ntd"))});document.querySelectorAll(".mk-fxst").forEach(function(e){fill(e,fxStatus())})}
+if(FX.cur)loadFx(false);setInterval(function(){if(FX.cur&&!document.hidden)loadFx(false)},5*60*1000);
+
+/* ---------- External API 2: book metadata by ISBN (Open Library, keyless) ----------
+   Value: sellers of textbooks type an ISBN instead of copying title, author and publisher by hand.
+   Request: GET https://openlibrary.org/api/books?bibkeys=ISBN:<isbn>&format=json&jscmd=data
+   Response: {"ISBN:<isbn>":{title,subtitle,authors:[{name}],publishers:[{name}],publish_date,number_of_pages,cover:{medium}}}
+   Trigger: on demand, when the seller presses "Look up" (book metadata rarely changes). */
+function cleanIsbn(v){return String(v||"").toUpperCase().replace(/[^0-9X]/g,"")}
+function validIsbn(s){if(/^\d{13}$/.test(s)){for(var t=0,i=0;i<13;i++)t+=(+s[i])*(i%2?3:1);return t%10===0}
+ if(/^\d{9}[\dX]$/.test(s)){for(var u=0,k=0;k<10;k++)u+=(s[k]==="X"?10:+s[k])*(10-k);return u%11===0}return false}
+async function lookupIsbn(isbn){var ctl=new AbortController(),timer=setTimeout(function(){ctl.abort()},10000);
+ try{var r=await fetch("https://openlibrary.org/api/books?bibkeys=ISBN:"+isbn+"&format=json&jscmd=data",{signal:ctl.signal});
+  if(!r.ok)throw new Error("HTTP "+r.status);var j=await r.json();return j&&j["ISBN:"+isbn]||null}
+ catch(e){throw new Error(e&&e.name==="AbortError"?"the request timed out":(e&&e.message)||String(e))}finally{clearTimeout(timer)}}
 
 /* ---------- layout ---------- */
 var dlg=h("dialog",{id:"mk-dlg"});root.appendChild(dlg);
@@ -132,10 +186,10 @@ function addToCart(p,qty){if(!S.user){authDlg("in","Sign in to add items to your
  var c=S.cart.filter(function(x){return x.id===p.id})[0];if(c){c.qty+=qty}else S.cart.push({id:p.id,name:p.name,price:Number(p.price),seller_id:p.seller_id,seller_name:p.seller_name,image_url:p.image_url,qty:qty});
  saveCart();renderTabs();say("Added to cart: "+p.name+" × "+qty)}
 function detail(p){closeDlg();var a=avail(p),q=h("input",{type:"number",min:1,max:Math.max(a,1),value:1,class:"mk-qty",id:"mk-dq"});
- openDlg(thumb(p),h("h3",{style:"margin:10px 0 4px"},p.name),h("div",{class:"mk-price"},money(p.price)),h("p",{class:"mk-sub"},p.category+" · sold by "+(p.seller_name||"a member")),stock(a),h("p",null,p.description||"No description provided."),
+ openDlg(thumb(p),h("h3",{style:"margin:10px 0 4px"},p.name),h("div",{class:"mk-price"},money(p.price),fxNote(p.price)),h("p",{class:"mk-sub"},p.category+" · sold by "+(p.seller_name||"a member")),stock(a),h("p",null,p.description||"No description provided."),
   h("div",{class:"mk-row"},a>0?[h("label",null,"Quantity "),q,h("button",{class:"mk-btn",onclick:function(){addToCart(p,q.value);closeDlg()}},"Add to cart")]:null,h("button",{class:"mk-btn o",onclick:closeDlg},"Close")))}
 function pcard(p){var a=avail(p),q=h("input",{type:"number",min:1,max:Math.max(a,1),value:1,class:"mk-qty","aria-label":"Quantity"});
- return h("div",{class:"mk-card"},thumb(p),h("div",{class:"mk-cb"},h("b",null,p.name),h("div",{class:"mk-price"},money(p.price)),h("div",{class:"mk-sub"},p.category+" · by "+(p.seller_name||"a member")),stock(a),
+ return h("div",{class:"mk-card"},thumb(p),h("div",{class:"mk-cb"},h("b",null,p.name),h("div",{class:"mk-price"},money(p.price),fxNote(p.price)),h("div",{class:"mk-sub"},p.category+" · by "+(p.seller_name||"a member")),stock(a),
   h("div",{class:"mk-row"},h("button",{class:"mk-btn o s",onclick:function(){detail(p)}},"View details"),a>0?[q,h("button",{class:"mk-btn s",onclick:function(){addToCart(p,q.value)}},"Add to cart")]:null)))}
 async function vBrowse(){var r=await sb.from("products").select("*").eq("status","listed").order("created_at",{ascending:false});if(r.error)throw r.error;var list=r.data;
  var grid=h("div",{class:"mk-grid"});
@@ -144,7 +198,7 @@ async function vBrowse(){var r=await sb.from("products").select("*").eq("status"
  var search=h("input",{class:"mk-in",placeholder:"Search products…",value:S.q,oninput:function(e){S.q=e.target.value;draw()}}),
   cat=h("select",{class:"mk-in",onchange:function(e){S.cat=e.target.value;draw()}},h("option",{value:""},"All categories"),CATS.map(function(c){return h("option",{value:c,selected:S.cat===c},c)}));
  draw();
- return h("div",null,S.user?null:h("div",{class:"mk-note"},"You are browsing as a visitor. Sign in to add products to your cart, place orders or sell."),h("div",{class:"mk-row",style:"margin-top:10px"},h("div",{style:"flex:2;min-width:200px"},search),h("div",{style:"flex:1;min-width:160px"},cat)),grid)}
+ return h("div",null,S.user?null:h("div",{class:"mk-note"},"You are browsing as a visitor. Sign in to add products to your cart, place orders or sell."),h("div",{class:"mk-row",style:"margin-top:10px"},h("div",{style:"flex:2;min-width:200px"},search),h("div",{style:"flex:1;min-width:160px"},cat)),fxBar(),grid)}
 async function vCart(){if(!S.user)return prompt("Sign in to review your cart and place an order.");
  if(!S.cart.length)return h("div",{class:"mk-box"},h("p",null,"Your cart is empty."),h("button",{class:"mk-btn",onclick:function(){setTab("browse")}},"Browse products"));
  var r=await sb.from("products").select("*").in("id",S.cart.map(function(c){return c.id}));if(r.error)throw r.error;var fresh={};r.data.forEach(function(p){fresh[p.id]=p});
@@ -163,7 +217,7 @@ async function vCart(){if(!S.user)return prompt("Sign in to review your cart and
    h("div",{class:"mk-box"},h("b",null,"Shipping method"),
     h("label",{style:"display:block;margin:6px 0"},h("input",{type:"radio",name:"mk-ship",checked:S.ship==="pickup",onchange:function(){S.ship="pickup";draw()}})," In-person pickup (free)"),
     h("label",{style:"display:block;margin:6px 0"},h("input",{type:"radio",name:"mk-ship",checked:S.ship==="delivery",onchange:function(){S.ship="delivery";draw()}})," Home delivery (NT$ "+FEE+" per order)")),
-   h("div",{class:"mk-row",style:"justify-content:space-between"},h("b",{style:"font-size:18px"},"Total to pay: "+money(total)),
+   h("div",{class:"mk-row",style:"justify-content:space-between"},h("b",{style:"font-size:18px"},"Total to pay: "+money(total),fxNote(total)),
     h("button",{class:"mk-btn",disabled:!okAll,onclick:submit},"Submit order")),
    okAll?null:h("p",{class:"mk-err"},"Remove unavailable items to continue."))}
  async function submit(e){e.currentTarget.disabled=true;var r=await sb.rpc("place_order",{p_items:S.cart.map(function(c){return{product_id:c.id,quantity:c.qty}}),p_shipping:S.ship});
@@ -212,6 +266,18 @@ async function myProducts(){var r=await sb.from("products").select("*").eq("sell
 function productDlg(p){closeDlg();var isNew=!p;p=p||{};
  var f={name:h("input",{value:p.name||""}),cat:h("select",null,CATS.map(function(c){return h("option",{value:c,selected:p.category===c},c)})),desc:h("textarea",null,p.description||""),price:h("input",{type:"number",min:"0.01",step:"0.01",value:p.price!=null?p.price:""}),qty:h("input",{type:"number",min:0,step:1,value:p.inventory!=null?p.inventory:1}),img:h("input",{type:"file",accept:"image/*"}),st:h("select",null,["listed","hidden"].map(function(s){return h("option",{value:s,selected:(p.status||"listed")===s},s==="listed"?"Listed (visible to buyers)":"Hidden")}))};
  f.desc.value=p.description||"";
+ var coverUrl=null,isbn=h("input",{placeholder:"e.g. 978-0-13-468599-1",inputmode:"numeric","aria-label":"ISBN",onkeydown:function(e){if(e.key==="Enter"){e.preventDefault();lbtn.click()}}}),lst=h("p",{class:"mk-sub",role:"status",style:"margin:4px 0"}),cov=h("img",{alt:"Book cover from Open Library",style:"display:none;width:72px;height:96px;object-fit:cover;border-radius:6px;border:1px solid var(--bd)"});
+ var lbtn=h("button",{class:"mk-btn o s",type:"button",onclick:async function(){var s=cleanIsbn(isbn.value);if(!validIsbn(s)){fill(lst,h("span",{class:"mk-err"},"Enter a valid 10- or 13-digit ISBN."));return}
+  lbtn.disabled=true;fill(lst,h("span",{class:"mk-spin","aria-hidden":"true"}),"Looking up the book in Open Library…");
+  try{var b=await lookupIsbn(s);if(!b){fill(lst,h("span",{class:"mk-err"},"No book found for ISBN "+s+" in Open Library. You can still type the details yourself."));return}
+   var names=function(a){return(a||[]).map(function(x){return x&&x.name}).filter(Boolean).join(", ")},au=names(b.authors),pu=names(b.publishers),old=f.desc.value.trim();
+   if(b.title)f.name.value=b.title+(b.subtitle?": "+b.subtitle:"");f.cat.value="Books & materials";
+   f.desc.value=[au&&"Author(s): "+au,pu&&"Publisher: "+pu,b.publish_date&&"Published: "+b.publish_date,b.number_of_pages&&"Pages: "+b.number_of_pages,"ISBN: "+s].filter(Boolean).join("\n")+(old&&old.indexOf("ISBN: ")<0?"\n\n"+old:"");
+   coverUrl=b.cover&&(b.cover.medium||b.cover.large||b.cover.small)||null;if(coverUrl)coverUrl=String(coverUrl).replace(/^http:/,"https:");
+   if(coverUrl){cov.src=coverUrl;cov.style.display="block"}else cov.style.display="none";
+   fill(lst,"✓ Filled from Open Library"+(coverUrl?" (cover image included unless you upload your own photo)":"")+". Review the details, then set your price and stock.")}
+  catch(e){fill(lst,h("span",{class:"mk-err"},"Open Library is unavailable right now ("+e.message+"). Type the details yourself or try again."))}
+  finally{lbtn.disabled=false}}},"Look up");
  var err=h("p",{class:"mk-err",role:"alert"});
  var save=h("button",{class:"mk-btn",onclick:async function(){var name=f.name.value.trim(),price=Number(f.price.value),qty=Number(f.qty.value),bad=[];
   if(!name)bad.push("a product name");if(f.price.value===""||!isFinite(price)||price<=0)bad.push("a price greater than 0");if(f.qty.value===""||!Number.isInteger(qty)||qty<0)bad.push("a whole-number quantity (0 or more)");
@@ -219,10 +285,10 @@ function productDlg(p){closeDlg();var isNew=!p;p=p||{};
   if(bad.length){fill(err,"Please enter "+bad.join(", ")+". Nothing was saved.");return}fill(err,"");
   save.disabled=true;var row={name:name,category:f.cat.value,description:f.desc.value.trim()||null,price:price,inventory:qty,status:f.st.value};
   var file=f.img.files[0];if(file){var path=S.user.id+"/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),up=await sb.storage.from("product-images").upload(path,file);
-   if(up.error){say("Image upload failed: "+up.error.message,true);save.disabled=false;return}row.image_url=sb.storage.from("product-images").getPublicUrl(path).data.publicUrl}
+   if(up.error){say("Image upload failed: "+up.error.message,true);save.disabled=false;return}row.image_url=sb.storage.from("product-images").getPublicUrl(path).data.publicUrl}else if(coverUrl)row.image_url=coverUrl;
   var r;if(isNew){row.seller_id=S.user.id;r=await sb.from("products").insert(row)}else r=await sb.from("products").update(row).eq("id",p.id);
   save.disabled=false;if(r.error){fill(err,friendly(r.error));return}closeDlg();say("Product saved.");renderBody()}},"Save product");
- openDlg(h("h3",{style:"margin-top:0"},isNew?"Add a product":"Edit product"),h("div",{class:"mk-field"},h("label",null,"Product name *"),f.name,h("label",null,"Category"),f.cat,h("label",null,"Description"),f.desc,h("label",null,"Price (NT$) *"),f.price,h("label",null,"Quantity in stock *"),f.qty,h("label",null,"Product image"),f.img,h("label",null,"Listing status"),f.st),err,
+ openDlg(h("h3",{style:"margin-top:0"},isNew?"Add a product":"Edit product"),h("div",{class:"mk-field"},h("label",null,"ISBN (books only, optional): auto-fill from Open Library"),h("div",{class:"mk-row"},h("div",{style:"flex:1;min-width:160px"},isbn),lbtn),cov,lst,h("label",null,"Product name *"),f.name,h("label",null,"Category"),f.cat,h("label",null,"Description"),f.desc,h("label",null,"Price (NT$) *"),f.price,h("label",null,"Quantity in stock *"),f.qty,h("label",null,"Product image"),f.img,h("label",null,"Listing status"),f.st),err,
   h("div",{class:"mk-row",style:"margin-top:14px;justify-content:flex-end"},h("button",{class:"mk-btn o",onclick:closeDlg},"Cancel"),save))}
 async function vProducts(){var g=guardSeller();if(g)return g;var list=await myProducts();
  return h("div",null,h("div",{class:"mk-row",style:"justify-content:space-between"},h("p",{class:"mk-sub",style:"margin:0"},"List products, edit them, or hide / remove a listing. Past orders keep their records."),h("button",{class:"mk-btn",onclick:function(){productDlg(null)}},"+ Add product")),
