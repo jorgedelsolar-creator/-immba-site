@@ -37,6 +37,11 @@ details.dd2{margin:8px 0}details.dd2 summary{cursor:pointer;color:var(--g);font-
 .pwrap{position:relative}.pwrap input{padding-right:46px}
 .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--g);padding:4px 10px;font-size:17px;line-height:1;cursor:pointer;border-radius:8px}
 .eye:hover{background:var(--b2)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.kpi{background:var(--b);border:1px solid var(--bd);border-radius:12px;padding:12px}.kpi small{display:block;color:var(--mut);font-size:12px}.kpi b{display:block;font-size:1.45rem;color:var(--g);line-height:1.3}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:12px}@media(max-width:560px){.charts{grid-template-columns:1fr}}.chart{border:1px solid var(--bd);border-radius:12px;padding:12px}.chart h3{margin:0 0 2px;font-size:1rem;color:var(--g)}.chart p{margin:0 0 6px;color:var(--mut);font-size:12px}.chart svg{width:100%;height:auto;display:block}
+.pie{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.pie svg{flex:0 0 200px;width:200px}.legend{list-style:none;margin:0;padding:0;font-size:13px}.legend li{display:flex;align-items:center;gap:6px;margin:3px 0}.sw{width:12px;height:12px;border-radius:3px;flex:none}
+.vtip{position:fixed;z-index:99;display:none;background:#1b2a33;color:#fff;font-size:12px;padding:5px 9px;border-radius:6px;pointer-events:none;white-space:nowrap}
+.alert{border-left:4px solid #b26a00}.alert.ok{border-left-color:#2d6a50}.alert a{color:var(--g);font-weight:600;font-size:14px;white-space:nowrap}.dr input{width:auto}.dr label{margin:0}p.err{color:#8c1d18}
 </style>
 </head>
 <body>
@@ -79,7 +84,28 @@ details.dd2{margin:8px 0}details.dd2 summary{cursor:pointer;color:var(--g);font-
 
 <!-- Panel -->
 <div id="vPanel" hidden>
-  <div id="tabs" class="row" style="margin-bottom:14px"><button data-t="news">News</button><button data-t="fac">Faculty</button><button data-t="alu">Alumni</button><button data-t="log">Activity log</button><button data-t="users" id="tUsers">Administrators</button></div>
+  <div id="tabs" class="row" style="margin-bottom:14px"><button data-t="dash">Dashboard</button><button data-t="news">News</button><button data-t="fac">Faculty</button><button data-t="alu">Alumni</button><button data-t="log">Activity log</button><button data-t="users" id="tUsers">Administrators</button></div>
+  <section class="card tab" data-t="dash">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Management dashboard</h2><span id="dUpd" style="color:var(--mut);font-size:13px"></span></div>
+    <p style="color:var(--mut);font-size:13px;margin:6px 0 10px">Read-only summary of the marketplace database (Supabase). Only admin and super admin accounts can read these tables; the database enforces it with row-level security. Data reloads every 60 seconds while this tab is open.</p>
+    <div class="row dr"><label>From <input type="date" id="dFrom"></label><label>To <input type="date" id="dTo"></label>
+      <button class="o s" data-p="7">Last 7 days</button><button class="o s" data-p="30">Last 30 days</button><button class="o s" data-p="month">This month</button><button class="o s" data-p="all">All time</button><button class="s" id="dRef">Refresh</button></div>
+    <div id="dKpi" class="kpis"></div>
+    <div class="charts">
+      <div class="chart"><h3>Transaction value by category</h3><p>Bar · completed orders in range · item value (NT$), shipping excluded</p><div id="dBar"></div></div>
+      <div class="chart"><h3>Orders by status</h3><p>Pie · all orders placed in range</p><div id="dPie"></div></div>
+      <div class="chart" style="grid-column:1/-1"><h3>Transaction value over time</h3><p>Line · completed orders by order date (daily up to 62 days, monthly for longer ranges)</p><div id="dLine"></div></div>
+    </div>
+    <h3 style="color:var(--g);font-size:1rem;margin:16px 0 8px">Action alerts (current state)</h3><div id="dAlerts"></div>
+    <details class="dd2"><summary>KPI definitions</summary><table class="tb">
+      <tr><th>KPI</th><th>Calculation</th></tr>
+      <tr><td>Completed orders</td><td>Count of orders with status = completed and created_at (order date) inside the selected dates.</td></tr>
+      <tr><td>Transaction value</td><td>Sum of orders.total (items + shipping) for those completed orders. Transaction value is not platform revenue: the platform charges no fee.</td></tr>
+      <tr><td>Average order value</td><td>Transaction value ÷ completed orders; shows "—" when there are no completed orders.</td></tr>
+      <tr><td>New registered users</td><td>Count of profiles with created_at inside the selected dates.</td></tr>
+      <tr><td>Pending approvals</td><td>Current count of profiles with seller_status = pending plus profiles with role = pending. Not limited by the dates.</td></tr>
+    </table></details>
+  </section>
   <section id="vReq" class="card tab" data-t="users" hidden><h2>Administrators</h2><div id="reqs"></div></section>
   <section class="card tab" data-t="fac">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Faculty list</h2><button id="bAdd">+ Add faculty</button></div>
@@ -173,7 +199,7 @@ async function route(session){
  var r=await sb.from("profiles").select("*").eq("id",session.user.id).maybeSingle();profile=r.data;
  if(!profile||profile.role==="pending"||profile.role==="member"){view("vPend");$("vPend").innerHTML=profile&&profile.role==="member"?"<h2>No back-office access</h2><p>This account is a marketplace member. Back-office access is granted separately by a super admin.</p>":"<h2>Waiting for approval</h2><p>Your account is registered and verified, but you cannot use the back office yet. A super admin must approve you.</p>";return}
  if(profile.role==="rejected"){view("vPend");$("vPend").innerHTML="<h2>Access not granted</h2><p>Your request was not approved.</p>";return}
- view("vPanel");$("vReq").hidden=profile.role!=="super_admin";load();loadNews();tab(window._tab||"news");$("tUsers").hidden=profile.role!=="super_admin";if(profile.role==="super_admin")loadReqs()}
+ view("vPanel");$("vReq").hidden=profile.role!=="super_admin";load();loadNews();tab(window._tab||"dash");$("tUsers").hidden=profile.role!=="super_admin";if(profile.role==="super_admin")loadReqs()}
 sb.auth.onAuthStateChange(function(ev,s){setTimeout(function(){if(ev==="PASSWORD_RECOVERY"){view("vNew")}else route(s)},0)});
 sb.auth.getSession().then(function(r){route(r.data.session)});
 
@@ -237,7 +263,7 @@ async function loadReqs(){var r=await sb.from("profiles").select("*").order("cre
 async function setRole(id,role){var r=await sb.from("profiles").update({role:role}).eq("id",id);if(r.error)say(r.error.message,1);else{say("Updated.");loadReqs()}}
 
 /* ---------- Tabs ---------- */
-function tab(t){window._tab=t;if(t==="alu")loadAlumni();if(t==="log")loadLog();document.querySelectorAll(".tab").forEach(function(e){e.classList.toggle("off",e.dataset.t!==t)});document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("o",b.dataset.t!==t)})}
+function tab(t){window._tab=t;if(t==="dash")loadDash();if(t==="alu")loadAlumni();if(t==="log")loadLog();document.querySelectorAll(".tab").forEach(function(e){e.classList.toggle("off",e.dataset.t!==t)});document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("o",b.dataset.t!==t)})}
 document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){tab(b.dataset.t)}});
 /* ---------- News (bilingual CRUD) ---------- */
 var NEWS=[],nEd=null,DEF=[{"news_date": "2026-10-16", "title_zh": "2027 秋季班招生開放申請（分兩階段）｜外籍生申請管道（本國生招生請見中文版）", "title_en": "Fall 2027 Admissions – Now Open (Two Rounds) | International Student Application Track (For Local Admissions, See Chinese Version)", "link_url": "https://www.management.fju.edu.tw/esubweb/immbaengindex/news-detail.php?NID=429", "category": "announcement", "is_top": true, "status": "published", "sort_order": 1}, {"news_date": "2025-01-30", "title_zh": "管理學院職涯平台——職缺資訊", "title_en": "College of Management Career Platform – Job Openings", "link_url": "https://www.management.fju.edu.tw/esubweb/immbaengindex/news-detail.php?NID=398", "category": "announcement", "is_top": true, "status": "published", "sort_order": 2}, {"news_date": "2026-10-20", "title_zh": "【imMBA 開學午餐會｜新學期，新連結！】", "title_en": "【imMBA Kickoff Lunch | A New Semester, New Connections!】", "link_url": "https://www.management.fju.edu.tw/esubweb/immbaengindex/news-detail.php?NID=430", "category": "event", "is_top": false, "status": "published", "sort_order": 3}, {"news_date": "2026-10-13", "title_zh": "【下一站：澳洲黃金海岸？｜imMBA × 邦德大學】", "title_en": "【Next Stop: Australia's Gold Coast? | imMBA × Bond University】", "link_url": "https://www.management.fju.edu.tw/esubweb/immbaengindex/news-detail.php?NID=428", "category": "announcement", "is_top": false, "status": "published", "sort_order": 4}, {"news_date": "2026-10-06", "title_zh": "【imMBA × 德州大學達拉斯分校｜雙碩士合作持續推進】", "title_en": "【imMBA × UT Dallas | Dual Master's Collaboration Moving Forward】", "link_url": "https://www.management.fju.edu.tw/esubweb/immbaengindex/news-detail.php?NID=426", "category": "announcement", "is_top": false, "status": "published", "sort_order": 5}, {"news_date": "2026-09-29", "title_zh": "【9/29 招生說明會回顧｜本國生申請明天開放！】", "title_en": "【9/29 Admissions Info Session Recap｜Local Student Applications Open Tomorrow!】", "link_url": "https://www.management.fju.edu.tw/esubweb/immbaengindex/news-detail.php?NID=424", "category": "event", "is_top": false, "status": "published", "sort_order": 6}, {"news_date": "2026-09-22", "title_zh": "【兩年，不只一個碩士學位。】", "title_en": "【Two Years, More Than One Master's Degree.】", "link_url": "https://www.management.fju.edu.tw/esubweb/immbaengindex/news-detail.php?NID=423", "category": "announcement", "is_top": false, "status": "published", "sort_order": 7}, {"news_date": "2026-09-15", "title_zh": "【外籍生注意：參加說明會，認識輔仁 imMBA！】", "title_en": "【International Students: Get to Know Fu Jen imMBA at Our Info Session!】", "link_url": "https://www.management.fju.edu.tw/esubweb/immbaengindex/news-detail.php?NID=422", "category": "event", "is_top": false, "status": "published", "sort_order": 8}, {"news_date": "2026-09-08", "title_zh": "【兩年內，能做到多少事？】", "title_en": "【How much is possible in two years?】", "link_url": "https://www.management.fju.edu.tw/esubweb/immbaengindex/news-detail.php?NID=421", "category": "announcement", "is_top": false, "status": "published", "sort_order": 9}, {"news_date": "2026-09-02", "title_zh": "【90 秒與教授對話｜AI × 產品】", "title_en": "【90 Seconds with the Professor｜AI × Product】", "link_url": "https://www.management.fju.edu.tw/esubweb/immbaengindex/news-detail.php?NID=420", "category": "announcement", "is_top": false, "status": "published", "sort_order": 10}];
@@ -362,6 +388,87 @@ function drawLog(){var q=$("lQ").value.trim().toLowerCase(),ac=$("lAct").value,t
 (function(){var D={"alumni":[["full_name","text","Alumni name (required)"],["student_id","text, unique","Student ID (required)"],["department","text","Department / program"],["degree_program","text, list","Degree level: Bachelor, Master, Doctoral, Other (dropdown, no free text)"],["admission_year","smallint","Admission year"],["graduation_year","smallint","Graduation year"],["email","text","Contact email (format checked)"],["phone","text","Contact phone"],["company","text","Current company"],["job_title","text","Current position"],["notes","text","Additional information"]],
 "audit_log":[["created_at","timestamptz","When it happened"],["admin_id","uuid","Who: administrator id"],["admin_email","text","Who: administrator email"],["action","text","What: CREATE, UPDATE, DELETE, IMPORT, ROLE_CHANGE"],["table_name","text","Which table was affected"],["record_id","text","Which record was affected"],["record_label","text","Readable name of the record"],["changes","jsonb","What changed: old and new values"]]},B=$("dict");
  Object.keys(D).forEach(function(k){B.appendChild(el("h5","",k));var t=el("table","tb"),h=el("tr");["Field","Type","Purpose"].forEach(function(x){h.appendChild(el("th","",x))});t.appendChild(h);D[k].forEach(function(r){var tr=el("tr");r.forEach(function(v){tr.appendChild(el("td","",v))});t.appendChild(tr)});B.appendChild(t)})})();
+
+/* ---------- Management dashboard (read-only) ----------
+   Data: existing Supabase tables orders, order_items, products, profiles. Nothing is written.
+   Access: enforced by the database (row-level security: is_admin() = role admin or super_admin);
+   for any other account these queries return no rows, and the page never shows the panel. */
+var D={orders:[],products:[],profiles:[],at:null,timer:null},DCATS=["Books & materials","Electronics","Dorm & home","Clothing & merch","Other"],
+DST=[["waiting_payment","Waiting for payment","#257de0"],["payment_confirmed","Payment confirmed","#f47230"],["ready_to_ship","Ready to ship","#00b894"],["shipped","Shipped","#f2a600"],["completed","Completed","#ee7fac"]];
+function ntd(n){return "NT$ "+Math.round(n).toLocaleString("en-US")}
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dRange(){var f=$("dFrom").value,t=$("dTo").value;if(!f||!t)return null;var a=new Date(f+"T00:00:00"),b=new Date(t+"T23:59:59.999");return a<=b?{a:a,b:b}:null}
+function inR(iso,r){var d=new Date(iso);return d>=r.a&&d<=r.b}
+function preset(days){var t=new Date(),f=new Date();if(days==="month")f=new Date(t.getFullYear(),t.getMonth(),1);else if(days==="all"){f=D.orders.concat(D.profiles).reduce(function(m,x){var d=new Date(x.created_at);return d<m?d:m},t)}else f.setDate(t.getDate()-(days-1));$("dFrom").value=ymd(f);$("dTo").value=ymd(t);drawDash()}
+async function loadDash(){var b=$("dRef");b.disabled=true;$("dUpd").textContent="Loading live data…";
+ try{var q=await Promise.all([sb.from("orders").select("id,status,total,subtotal,shipping_fee,created_at,updated_at,order_items(product_id,quantity,unit_price)"),sb.from("products").select("id,name,category,inventory,sold_qty,status"),sb.from("profiles").select("id,role,seller_status,created_at")]);
+  q.forEach(function(r){if(r.error)throw r.error});D.orders=q[0].data;D.products=q[1].data;D.profiles=q[2].data;D.at=new Date();
+  $("dUpd").textContent="Live data loaded "+D.at.toLocaleString()}
+ catch(e){$("dUpd").textContent="";say("Dashboard data could not be loaded: "+(e.message||e)+" (has marketplace_setup.sql been run?)",1)}
+ finally{b.disabled=false}
+ if(!$("dFrom").value)preset(30);else drawDash()}
+function kpi(label,val,sub,rng){var c=el("div","kpi");c.appendChild(el("small","",label+(rng?"":" · now")));c.appendChild(el("b","",val));if(sub)c.appendChild(el("small","",sub));return c}
+function drawDash(){var r=dRange(),K=$("dKpi");K.textContent="";["dBar","dPie","dLine","dAlerts"].forEach(function(i){$(i).textContent=""});
+ if(!r){K.appendChild(el("p","err","Choose a start date that is on or before the end date."));return}
+ var ord=D.orders.filter(function(o){return inR(o.created_at,r)}),done=ord.filter(function(o){return o.status==="completed"}),val=done.reduce(function(a,o){return a+Number(o.total)},0);
+ var newU=D.profiles.filter(function(p){return inR(p.created_at,r)}).length,pSel=D.profiles.filter(function(p){return p.seller_status==="pending"}).length,pAdm=D.profiles.filter(function(p){return p.role==="pending"}).length;
+ K.appendChild(kpi("Completed orders",done.length,"of "+ord.length+" orders placed in range",1));
+ K.appendChild(kpi("Transaction value",ntd(val),"completed orders, incl. shipping",1));
+ K.appendChild(kpi("Average order value",done.length?ntd(val/done.length):"—",done.length?"value ÷ completed orders":"no completed orders in range",1));
+ K.appendChild(kpi("New registered users",newU,D.profiles.length+" users in total",1));
+ K.appendChild(kpi("Pending approvals",pSel+pAdm,pSel+" seller · "+pAdm+" back-office",0));
+ /* Bar: item value of completed orders by product category */
+ var cat={},pc={};D.products.forEach(function(p){pc[p.id]=p.category});DCATS.forEach(function(c){cat[c]=0});
+ done.forEach(function(o){(o.order_items||[]).forEach(function(i){var c=pc[i.product_id];c=DCATS.indexOf(c)>-1?c:"Other";cat[c]+=Number(i.unit_price)*i.quantity})});
+ barChart($("dBar"),DCATS.map(function(c){return[c,cat[c]]}));
+ /* Pie: orders placed in range by status */
+ pieChart($("dPie"),DST.map(function(s){return[s[1],ord.filter(function(o){return o.status===s[0]}).length,s[2]]}));
+ /* Line: completed transaction value over time (daily up to 62 days, else monthly) */
+ var days=Math.round((r.b-r.a)/86400000),monthly=days>62,buck=[],idx={},d=new Date(r.a);
+ while(d<=r.b){var k=monthly?ymd(d).slice(0,7):ymd(d);if(!(k in idx)){idx[k]=buck.length;buck.push([k,0])}if(monthly){d=new Date(d.getFullYear(),d.getMonth()+1,1)}else d.setDate(d.getDate()+1)}
+ done.forEach(function(o){var dd=new Date(o.created_at),k=monthly?ymd(dd).slice(0,7):ymd(dd);if(k in idx)buck[idx[k]][1]+=Number(o.total)});
+ lineChart($("dLine"),buck,monthly);
+ /* Action alerts (current state, not limited by the date range) */
+ var low=D.products.filter(function(p){return p.status==="listed"&&p.inventory-p.sold_qty<=2}),now=Date.now(),stall=D.orders.filter(function(o){return o.status!=="completed"&&now-new Date(o.updated_at).getTime()>72*3600*1000}),A=$("dAlerts");
+ function al(n,text,href,lbl){var x=el("div","f alert"+(n?"":" ok")),i=el("div","i");i.appendChild(el("b","",(n?"⚠ ":"✓ ")+text));x.appendChild(i);if(n&&href){var a=el("a","",lbl);a.href=href;if(href.charAt(0)==="#"){a.onclick=function(e){e.preventDefault();tab(href.slice(1))}}x.appendChild(a)}A.appendChild(x)}
+ al(low.length,low.length?low.length+" listed product(s) low on stock or sold out: "+low.slice(0,4).map(function(p){return p.name+" ("+(p.inventory-p.sold_qty)+" left)"}).join(", ")+(low.length>4?"…":""):"No listed product is low on stock");
+ al(pSel,pSel?pSel+" seller application(s) waiting for approval":"No seller applications waiting","index.html#marketplace/sellers","Review sellers →");
+ al(pAdm,pAdm?pAdm+" back-office account(s) waiting for approval":"No back-office accounts waiting",profile&&profile.role==="super_admin"?"#users":null,"Review administrators →");
+ al(stall.length,stall.length?stall.length+" order(s) with no progress for over 72 hours":"No stalled orders","index.html#marketplace/alltx","Open transactions →")}
+/* --- charts: plain SVG, hover tooltip, data table for each --- */
+var tip=null;function showTip(e,t){if(!tip){tip=el("div","vtip");document.body.appendChild(tip)}tip.textContent=t;tip.style.display="block";var x=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8);tip.style.left=x+"px";tip.style.top=(e.clientY+14)+"px"}
+function hideTip(){if(tip)tip.style.display="none"}
+function S_(t,a){var e=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)e.setAttribute(k,a[k]);return e}
+function hov(e,t){e.addEventListener("mousemove",function(v){showTip(v,t)});e.addEventListener("mouseleave",hideTip);e.setAttribute("tabindex","0");e.setAttribute("aria-label",t);e.addEventListener("focus",function(){var b=e.getBoundingClientRect();showTip({clientX:b.left,clientY:b.top},t)});e.addEventListener("blur",hideTip)}
+function table(box,head,rows){var d=document.createElement("details");d.className="dd2";d.appendChild(el("summary","","Data table"));var t=el("table","tb"),h=el("tr");head.forEach(function(x){h.appendChild(el("th","",x))});t.appendChild(h);rows.forEach(function(r){var tr=el("tr");r.forEach(function(x){tr.appendChild(el("td","",x))});t.appendChild(tr)});d.appendChild(t);box.appendChild(d)}
+function nice(m){if(m<=0)return 1;var p=Math.pow(10,Math.floor(Math.log10(m))),f=m/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
+function axis(svg,W,H,L,T,B,max){for(var i=0;i<=4;i++){var y=T+(H-T-B)*(1-i/4);svg.appendChild(S_("line",{x1:L,x2:W-8,y1:y,y2:y,stroke:"#e3ebf2"}));var t=S_("text",{x:L-6,y:y+4,"text-anchor":"end","font-size":12,fill:"#5b6c78"});t.textContent=Math.round(max*i/4).toLocaleString("en-US");svg.appendChild(t)}}
+function barChart(box,data){var W=460,H=240,L=64,T=14,B=44,max=nice(Math.max.apply(null,data.map(function(d){return d[1]}))),svg=S_("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Bar chart: transaction value by category"});axis(svg,W,H,L,T,B,max);
+ var bw=(W-L-8)/data.length;data.forEach(function(d,i){var h=(H-T-B)*d[1]/max,x=L+i*bw+bw*.2,w=bw*.6,y=H-B-h;
+  if(h>0){var p=S_("path",{d:"M"+x+","+(H-B)+"V"+(y+Math.min(4,h))+"q0,-"+Math.min(4,h)+" "+Math.min(4,h)+",-"+Math.min(4,h)+"H"+(x+w-Math.min(4,h))+"q"+Math.min(4,h)+",0 "+Math.min(4,h)+","+Math.min(4,h)+"V"+(H-B)+"Z",fill:"#2d6a50"});svg.appendChild(p)}
+  var hit=S_("rect",{x:L+i*bw,y:T,width:bw,height:H-T-B,fill:"transparent"});hov(hit,d[0]+": "+ntd(d[1]));svg.appendChild(hit);
+  var t=S_("text",{x:L+i*bw+bw/2,y:H-B+16,"text-anchor":"middle","font-size":12,fill:"#1b2a33"});t.textContent=d[0].split(" ")[0].replace(/&$/,"");svg.appendChild(t);
+  if(d[1]>0){var v=S_("text",{x:L+i*bw+bw/2,y:y-5,"text-anchor":"middle","font-size":12,fill:"#1b2a33"});v.textContent=Math.round(d[1]).toLocaleString("en-US");svg.appendChild(v)}});
+ svg.appendChild(S_("line",{x1:L,x2:W-8,y1:H-B,y2:H-B,stroke:"#9fb3c3"}));box.appendChild(svg);table(box,["Category","Transaction value (NT$)"],data.map(function(d){return[d[0],Math.round(d[1]).toLocaleString("en-US")]}))}
+function pieChart(box,data){var tot=data.reduce(function(a,d){return a+d[1]},0),W=240,R=100,c=W/2,svg=S_("svg",{viewBox:"0 0 "+W+" "+W,role:"img","aria-label":"Pie chart: orders by status",style:"max-width:240px"});
+ if(!tot){svg.appendChild(S_("circle",{cx:c,cy:c,r:R,fill:"#eef3f7"}));var t=S_("text",{x:c,y:c+4,"text-anchor":"middle","font-size":13,fill:"#5b6c78"});t.textContent="No orders in range";svg.appendChild(t)}
+ var a0=-Math.PI/2;data.forEach(function(d){if(!d[1])return;var a1=a0+2*Math.PI*d[1]/tot,s;
+  if(d[1]===tot)s=S_("circle",{cx:c,cy:c,r:R,fill:d[2],stroke:"#fff","stroke-width":2});
+  else s=S_("path",{d:"M"+c+","+c+"L"+(c+R*Math.cos(a0))+","+(c+R*Math.sin(a0))+"A"+R+","+R+" 0 "+(a1-a0>Math.PI?1:0)+" 1 "+(c+R*Math.cos(a1))+","+(c+R*Math.sin(a1))+"Z",fill:d[2],stroke:"#fff","stroke-width":2,"stroke-linejoin":"round"});
+  hov(s,d[0]+": "+d[1]+" ("+Math.round(100*d[1]/tot)+"%)");svg.appendChild(s);a0=a1});
+ var wrap=el("div","pie");wrap.appendChild(svg);var lg=el("ul","legend");data.forEach(function(d){var li=el("li"),sw=el("span","sw");sw.style.background=d[2];li.appendChild(sw);li.appendChild(document.createTextNode(d[0]+": "+d[1]+(tot?" ("+Math.round(100*d[1]/tot)+"%)":"")));lg.appendChild(li)});wrap.appendChild(lg);box.appendChild(wrap);
+ table(box,["Status","Orders","Share"],data.map(function(d){return[d[0],d[1],tot?Math.round(100*d[1]/tot)+"%":"—"]}))}
+function lineChart(box,data,monthly){var W=900,H=260,L=64,T=14,B=44,max=nice(Math.max.apply(null,data.map(function(d){return d[1]}))),n=data.length,svg=S_("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Line chart: transaction value over time"});axis(svg,W,H,L,T,B,max);
+ var X=function(i){return n<2?(L+W-8)/2:L+(W-8-L)*i/(n-1)},Y=function(v){return H-B-(H-T-B)*v/max};
+ svg.appendChild(S_("path",{d:data.map(function(d,i){return(i?"L":"M")+X(i)+","+Y(d[1])}).join(""),fill:"none",stroke:"#2d6a50","stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"}));
+ var step=Math.max(1,Math.ceil(n/6));data.forEach(function(d,i){if(d[1]>0)svg.appendChild(S_("circle",{cx:X(i),cy:Y(d[1]),r:d[1]>0?4:2,fill:"#2d6a50",stroke:"#fff","stroke-width":2}));
+  var hw=n<2?W-L:(W-8-L)/(n-1),hit=S_("rect",{x:X(i)-hw/2,y:T,width:hw,height:H-T-B,fill:"transparent"});hov(hit,d[0]+": "+ntd(d[1]));svg.appendChild(hit);
+  if(i%step===0||i===n-1&&n<=6){var t=S_("text",{x:X(i),y:H-B+16,"text-anchor":n>1&&i===0?"start":n>1&&i===n-1?"end":"middle","font-size":12,fill:"#1b2a33"});t.textContent=monthly?d[0]:d[0].slice(5).replace("-","/");svg.appendChild(t)}});
+ svg.appendChild(S_("line",{x1:L,x2:W-8,y1:H-B,y2:H-B,stroke:"#9fb3c3"}));box.appendChild(svg);
+ table(box,[monthly?"Month":"Day","Transaction value (NT$)"],data.filter(function(d){return d[1]>0}).map(function(d){return[d[0],Math.round(d[1]).toLocaleString("en-US")]}).concat(data.some(function(d){return d[1]>0})?[]:[["(no completed orders in range)","0"]]))}
+$("dFrom").onchange=drawDash;$("dTo").onchange=drawDash;$("dRef").onclick=loadDash;
+document.querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){var v=b.dataset.p;preset(v==="month"||v==="all"?v:+v)}});
+setInterval(function(){if(window._tab==="dash"&&!document.hidden&&!$("vPanel").hidden)loadDash()},60000);
 
 /* ---------- Auth UI: separate Sign in / Register, show-password eye, confirm step ---------- */
 var conf=false;
